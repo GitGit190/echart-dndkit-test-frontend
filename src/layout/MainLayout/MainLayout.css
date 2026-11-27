@@ -1,0 +1,11 @@
+@import 'tailwindcss';
+
+@layer component{
+    .app-layout{
+        @apply flex flex-col w-full h-full
+    }
+
+    .main-content{
+        @apply flex w-full h-full
+    }
+}

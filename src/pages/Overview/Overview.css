@@ -1,0 +1,11 @@
+@import 'tailwindcss';
+
+@layer component{
+    .main-container{
+        @apply flex flex-col p-4 bg-gray-100 w-full h-full
+    }
+
+    .card-container{
+        @apply bg-white p-5 rounded-lg border border-gray-200 shadow-[0_4px_8px_rgb(0_0_0/0.08)]
+    }
+}

@@ -1,0 +1,11 @@
+@import 'tailwindcss';
+
+@layer component{
+    .header-container{
+        @apply flex justify-between px-5 py-2.5 border border-b border-gray-200 max-h-[3rem]
+    }
+
+    .sub-container{
+        @apply flex gap-4
+    }
+}

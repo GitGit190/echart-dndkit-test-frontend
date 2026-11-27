@@ -1,0 +1,73 @@
+@import 'tailwindcss';
+
+@theme static {
+  --font-sans: Inter, Arial, sans-serif;
+  --color-primary: #1c64f2;
+  --color-primary-hover: #1453ce;
+  --color-text-primary: #111928;
+  --color-text-muted: #6b7280;
+  --color-border: #e5e7eb;
+  --color-page: #f9fafb;
+  --color-surface: #fff;
+  --color-surface-subtle: #f3f4f6;
+  --color-surface-hover: #f0f4f9;
+  --color-selected: #ebf2ff;
+  --color-nav-selected: #f3f4f6;
+  --color-overlay: #11192866;
+  --color-focus: #1c64f2;
+  --color-danger: #e02424;
+  --color-danger-soft: #fbd5d5;
+  --color-danger-strong: #9b1c1c;
+  --color-themesberg: #ff7f66;
+  --color-themesberg-shade: #b35e52;
+  --color-success: #046c4e;
+  --color-success-soft: #def7ec;
+  --color-warning: #92400e;
+  --color-warning-soft: #fdf6b2;
+  --color-progress: #5521b5;
+  --color-progress-soft: #edebfe;
+  --color-chart-1: #1c64f2;
+  --color-chart-2: #ffac72;
+  --color-chart-3: #1cbbcf;
+  --color-chart-4: #6d9cfa;
+  --color-chart-grid: #edf0f4;
+  --color-chart-label: #6b7280;
+  --text-label: 0.8125rem;
+  --text-body: 0.875rem;
+  --text-section-title: 1.125rem;
+  --text-metric: 1.625rem;
+  --radius-control: 0.5rem;
+  --radius-card: 0.75rem;
+  --radius-dialog: 0.875rem;
+  --shadow-card: 0 1px 3px #11192816;
+  --shadow-dialog: 0 16px 50px #11192833;
+  --spacing-sidebar: 15rem;
+  --spacing-header: 3.5rem;
+  --breakpoint-tablet: 48rem;
+  --breakpoint-desktop: 64rem;
+}
+
+@layer base {
+  body { @apply bg-page font-sans text-body text-text-primary antialiased; }
+  button:not(:disabled) { @apply cursor-pointer; }
+  button:disabled { @apply cursor-default opacity-50; }
+  :where(button, a, input, select, textarea, summary):focus-visible {
+    @apply outline-2 outline-offset-2 outline-focus;
+  }
+}
+
+@layer components {
+  .dashboard-card { @apply min-w-0 rounded-card border border-border bg-surface p-4 shadow-card tablet:p-5; }
+  .section-title { @apply text-section-title font-bold leading-tight; }
+  .field { @apply block w-full rounded-control border border-border bg-page px-3 py-2.5 text-body; }
+  :is(.btn, .btn-primary, .btn-outline, .btn-danger) { @apply inline-flex min-h-9 items-center justify-center gap-2 rounded-control px-3 py-2 font-semibold; }
+  .btn-primary { @apply bg-primary text-white hover:bg-primary-hover active:bg-primary-hover; }
+  .btn-outline { @apply border border-border bg-surface hover:bg-surface-hover; }
+  .btn-danger { @apply bg-danger-soft text-danger-strong hover:brightness-95; }
+  .icon-btn { @apply inline-flex size-9 shrink-0 items-center justify-center rounded-control text-text-muted hover:bg-surface-hover hover:text-primary active:bg-selected; }
+  .data-table { @apply w-full text-left text-body; }
+  .data-table thead { @apply bg-surface-subtle text-label font-semibold uppercase text-text-muted; }
+  .data-table :is(th, td) { @apply px-3 py-3; }
+  .data-table tbody tr:nth-child(even) { @apply bg-page; }
+}
+

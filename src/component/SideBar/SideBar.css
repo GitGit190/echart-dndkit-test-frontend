@@ -1,0 +1,13 @@
+@import 'tailwindcss';
+
+@layer component{
+    .item{
+        @apply flex gap-2 py-2 px-5 justify-start w-full items-center h-fit
+    }
+    .item img{
+        @apply max-w-3.5
+    }
+    .item p{
+        @apply font-semibold text-[0.75rem]
+    }
+}
