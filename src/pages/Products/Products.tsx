@@ -14,9 +14,9 @@ import type { Product, ProductFields } from '../../type/product.type'
 import ProductFormModal from './ProductFormModal'
 import ProductList from './ProductList'
 import { ProductName, ProductPrice } from './ProductRow'
+import './Products.css'
 
 const PAGE_SIZE = 20
-const toolbarIcon = 'icon-btn size-8 text-black hover:text-black'
 type Slot = { index: number; nextId?: string; previousId?: string }
 
 const detectSlot: CollisionDetection = args => args.pointerCoordinates ? pointerWithin(args) : closestCenter(args)
@@ -135,11 +135,11 @@ export default function Products() {
           window.scrollTo({ top: 0 })
         }} />
       <div className="flex items-center">
-        <button type="button" className={toolbarIcon} aria-label="Toggle current page selection" disabled={!visible.length || !!activeId} onClick={toggleAll}><Setting aria-hidden="true" className="size-4" /></button>
-        <button type="button" className={`${toolbarIcon} disabled:opacity-100 disabled:hover:bg-transparent`} aria-label="Delete selected products" disabled={!checked.size || !!activeId} onClick={() => remove(checked)}><Trash aria-hidden="true" className="size-4" /></button>
-        <button type="button" className={toolbarIcon} aria-label="About Products" aria-expanded={infoOpen} onClick={() => setInfoOpen(!infoOpen)}><Warning aria-hidden="true" className="size-4" /></button>
+        <button type="button" className="icon-btn product-toolbar-icon" aria-label="Toggle current page selection" disabled={!visible.length || !!activeId} onClick={toggleAll}><Setting aria-hidden="true" className="size-4" /></button>
+        <button type="button" className="icon-btn product-toolbar-icon product-toolbar-delete" aria-label="Delete selected products" disabled={!checked.size || !!activeId} onClick={() => remove(checked)}><Trash aria-hidden="true" className="size-4" /></button>
+        <button type="button" className="icon-btn product-toolbar-icon" aria-label="About Products" aria-expanded={infoOpen} onClick={() => setInfoOpen(!infoOpen)}><Warning aria-hidden="true" className="size-4" /></button>
         <details className="relative">
-          <summary aria-label="Product actions" className={`${toolbarIcon} cursor-pointer list-none [&::-webkit-details-marker]:hidden`}><More aria-hidden="true" className="size-4" /></summary>
+          <summary aria-label="Product actions" className="icon-btn product-toolbar-icon product-toolbar-menu"><More aria-hidden="true" className="size-4" /></summary>
           <div className="absolute left-0 z-20 mt-1 grid w-51 gap-1 rounded-control border border-border bg-surface p-2 shadow-card">
             <button type="button" className="btn-outline" disabled={!visible.length || !!activeId} onClick={toggleAll}>Toggle visible selection</button>
             <button type="button" className="btn-outline text-danger" disabled={!checked.size || !!activeId} onClick={() => remove(checked)}>Delete selected</button>
@@ -149,10 +149,10 @@ export default function Products() {
       </div>
       <button type="button" className="btn-primary ml-auto whitespace-nowrap" disabled={!!activeId} onClick={() => { setNotice(''); setModal({}) }}>+ Add product</button>
       <nav aria-label="Product pagination" className="ml-auto flex shrink-0 items-center gap-1 tablet:ml-0">
-        <button type="button" className={toolbarIcon} aria-label="Previous page" disabled={page <= 1 || !!activeId} onClick={() => changePage(page - 1)}>
+        <button type="button" className="icon-btn product-toolbar-icon" aria-label="Previous page" disabled={page <= 1 || !!activeId} onClick={() => changePage(page - 1)}>
           <Previous aria-hidden="true" className="size-4" />
         </button>
-        <button type="button" className={toolbarIcon} aria-label="Next page" disabled={page >= lastPage || !!activeId} onClick={() => changePage(page + 1)}>
+        <button type="button" className="icon-btn product-toolbar-icon" aria-label="Next page" disabled={page >= lastPage || !!activeId} onClick={() => changePage(page + 1)}>
           <Next aria-hidden="true" className="size-4" />
         </button>
         <span className="whitespace-nowrap text-label text-text-muted" aria-live="polite">

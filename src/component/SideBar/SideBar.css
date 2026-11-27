@@ -1,13 +1,28 @@
-@import 'tailwindcss';
+@reference '../../index.css';
 
-@layer component{
-    .item{
-        @apply flex gap-2 py-2 px-5 justify-start w-full items-center h-fit
-    }
-    .item img{
-        @apply max-w-3.5
-    }
-    .item p{
-        @apply font-semibold text-[0.75rem]
-    }
+@layer components {
+  .sidebar-item {
+    @apply flex min-h-10 w-full items-center gap-3 rounded-control px-3 py-2 text-left font-semibold;
+  }
+
+  .sidebar-link,
+  .sidebar-disclosure {
+    @apply hover:bg-surface-hover;
+  }
+
+  .sidebar-link[aria-current='page'] {
+    @apply bg-nav-selected text-primary;
+  }
+
+  .sidebar-link.sidebar-sublink[aria-current='page'] {
+    @apply bg-transparent;
+  }
+
+  .sidebar-disclosure[aria-expanded='true'] {
+    @apply bg-nav-selected hover:bg-surface-hover;
+  }
+
+  .sidebar-disclosure[aria-expanded='true'] .sidebar-chevron {
+    @apply rotate-180;
+  }
 }

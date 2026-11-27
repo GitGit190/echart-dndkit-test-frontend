@@ -1,4 +1,5 @@
 import { useState } from 'react'
+import { useForm, useWatch } from 'react-hook-form'
 import Avatar from '../../component/Avatar'
 import Comment from '../../assets/comment.svg?react'
 import Heart from '../../assets/heart.svg?react'
@@ -9,7 +10,8 @@ export type Post = { id: string; author: string; date: string; text: string; att
 export default function PostCard({ post }: { post: Post }) {
   const [liked, setLiked] = useState(false)
   const [comments, setComments] = useState<string[]>([])
-  const [draft, setDraft] = useState('')
+  const { register, control, handleSubmit, reset } = useForm<{ comment: string }>({ defaultValues: { comment: '' } })
+  const draft = useWatch({ control, name: 'comment' })
   return <article className="dashboard-card">
     <header className="flex items-center gap-2">
       <Avatar /><div className="flex-1"><p className="font-semibold">{post.author}</p><p className="text-label text-text-muted">{post.date}</p></div>
@@ -36,14 +38,12 @@ export default function PostCard({ post }: { post: Post }) {
       </button>
     </div>
     {comments.length > 0 && <ul className="mb-3 space-y-1">{comments.map((comment, index) => <li key={index} className="rounded-control bg-page px-3 py-2">{comment}</li>)}</ul>}
-    <form className="flex items-center gap-2" onSubmit={event => {
-      event.preventDefault()
-      const comment = draft.trim()
-      if (!comment) return
-      setComments(items => [...items, comment])
-      setDraft('')
-    }}>
-      <input className="field min-w-0" aria-label={`Write a comment on ${post.author}'s post`} placeholder="Write comment" value={draft} onChange={event => setDraft(event.target.value)} />
+    <form className="flex items-center gap-2" onSubmit={handleSubmit(({ comment }) => {
+      setComments(items => [...items, comment.trim()])
+      reset()
+    })}>
+      <input className="field min-w-0" aria-label={`Write a comment on ${post.author}'s post`} placeholder="Write comment"
+        {...register('comment', { validate: value => Boolean(value.trim()) })} />
       {draft.trim() && <button className="btn-primary" type="submit">Post</button>}
     </form>
   </article>

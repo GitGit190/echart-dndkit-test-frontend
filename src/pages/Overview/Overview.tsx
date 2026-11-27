@@ -11,7 +11,6 @@ import MetricCard from './MetricCard'
 import SessionsByCountryCard from './SessionsByCountryCard'
 
 const days = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun']
-const statusColor = { Completed: 'bg-success-soft text-success', Cancelled: 'bg-danger-soft text-danger', 'In progress': 'bg-progress-soft text-progress' }
 
 export default function Overview() {
   const [mobile, setMobile] = useState(() => !matchMedia('(min-width: 48rem)').matches)
@@ -64,7 +63,7 @@ export default function Overview() {
           <thead><tr>{['Transaction', 'Date & Time', 'Amount', 'Status'].map(label => <th key={label} scope="col">{label}</th>)}</tr></thead>
           <tbody>{transactions.map(({ description, party, date, amount, status }) => <tr key={`${party}-${date}`}>
             <td>{description} <strong>{party}</strong></td><td className="text-text-muted">{date}</td><td className="font-semibold">{amount}</td>
-            <td><span className={`whitespace-nowrap rounded-full px-2.5 py-1 text-label font-medium ${statusColor[status]}`}>{status}</span></td>
+            <td><span className="status-badge whitespace-nowrap font-medium" data-status={status}>{status}</span></td>
           </tr>)}</tbody>
         </table>
       </div>

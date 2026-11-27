@@ -21,7 +21,7 @@ export function ProductCheckbox({ product, checked, onCheck }: ProductItemProps)
 export function ProductHandle({ drag, draggable, product }: ProductItemProps) {
   if (!draggable) return null
   return <button type="button" ref={drag.setActivatorNodeRef} {...drag.listeners} {...drag.attributes}
-    aria-label={`Move ${product.name}`} className={`icon-btn size-5 touch-none ${drag.isDragging ? 'cursor-grabbing!' : 'cursor-grab!'}`}>
+    aria-label={`Move ${product.name}`} className="icon-btn product-drag-handle" data-dragging={drag.isDragging}>
     <Grip aria-hidden="true" className="size-4" />
   </button>
 }
@@ -42,7 +42,7 @@ export function ProductPrice({ product }: { product: Product }) {
 
 export default function ProductRow(props: ProductItemProps) {
   const { product, checked, drag } = props
-  return <tr ref={drag.setNodeRef} className={`border-b border-border [&>td]:px-2 [&>td]:py-1.5 ${checked ? 'bg-surface-subtle' : 'bg-surface hover:bg-page'} ${drag.isDragging ? 'opacity-40' : ''}`}>
+  return <tr ref={drag.setNodeRef} className="product-row" data-selected={checked} data-dragging={drag.isDragging}>
     <td className="pl-3!"><div className="flex min-w-9 items-center"><ProductHandle {...props} /><ProductCheckbox {...props} /></div></td>
     <td className="wrap-anywhere"><ProductName product={product} /></td>
     <td>{product.technology}</td><td>{product.code}</td><td><ProductPrice product={product} /></td>

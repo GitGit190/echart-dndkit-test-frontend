@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react'
-import type { FormEvent } from 'react'
+import { useForm } from 'react-hook-form'
 import { Link, useNavigate } from 'react-router-dom'
 import Logo from '../../assets/logo.svg?react'
 import Bell from '../../assets/notification.svg?react'
@@ -7,6 +7,13 @@ import SearchIcon from '../../assets/search.svg?react'
 import Avatar from '../Avatar'
 import Menu from '../Menu'
 import Search from '../Search'
+
+function HeaderSearch({ className, onSearch }: { className?: string; onSearch: (query: string) => void }) {
+  const { register, handleSubmit } = useForm<{ query: string }>({ defaultValues: { query: '' } })
+  return <form onSubmit={handleSubmit(({ query }) => onSearch(query.trim()))} className={className}>
+    <Search {...register('query')} />
+  </form>
+}
 
 export default function Header({ open, onMenu }: { open: boolean; onMenu: () => void }) {
   const navigate = useNavigate()
@@ -16,10 +23,7 @@ export default function Header({ open, onMenu }: { open: boolean; onMenu: () => 
   useEffect(() => {
     if (searchOpen) mobileSearch.current?.querySelector('input')?.focus()
   }, [searchOpen])
-  const search = <Search name="query" placeholder="Search" />
-  function submitSearch(event: FormEvent<HTMLFormElement>) {
-    event.preventDefault()
-    const query = String(new FormData(event.currentTarget).get('query') ?? '').trim()
+  function submitSearch(query: string) {
     navigate({ pathname: '/products', search: query ? new URLSearchParams({ query }).toString() : '' })
     window.scrollTo({ top: 0 })
     setSearchOpen(false)
@@ -30,7 +34,7 @@ export default function Header({ open, onMenu }: { open: boolean; onMenu: () => 
         <div className="flex min-w-0 items-center gap-2 tablet:gap-3">
           <Link to="/overview" aria-label="Overview" className="shrink-0"><Logo aria-hidden="true" className="size-8" /></Link>
           <Menu open={open} onClick={onMenu} />
-          <form onSubmit={submitSearch} className="hidden w-56 tablet:block desktop:w-96">{search}</form>
+          <HeaderSearch onSearch={submitSearch} className="hidden w-56 tablet:block desktop:w-96" />
         </div>
         <div className="flex items-center gap-1 tablet:gap-2">
           <button type="button" className="icon-btn tablet:hidden" aria-label="Toggle search" aria-expanded={searchOpen} onClick={() => setSearchOpen(!searchOpen)}>
@@ -46,7 +50,7 @@ export default function Header({ open, onMenu }: { open: boolean; onMenu: () => 
         </div>
       </div>
       {searchOpen && <div ref={mobileSearch} className="px-4 pb-3 tablet:hidden" onKeyDown={event => { if (event.key === 'Escape') setSearchOpen(false) }}>
-        <form onSubmit={submitSearch}>{search}</form>
+        <HeaderSearch onSearch={submitSearch} />
       </div>}
     </header>
   )

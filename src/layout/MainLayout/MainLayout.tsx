@@ -45,6 +45,7 @@ export default function MainLayout() {
 
   return <div className="min-h-dvh">
     <div ref={header} className="sticky top-0 z-20"><Header open={desktop ? desktopOpen : drawerOpen} onMenu={toggleMenu} /></div>
+
     <div className="flex min-h-[calc(100dvh-var(--spacing-header))]">
       {desktopOpen && <aside className="sticky top-header hidden h-[calc(100dvh-var(--spacing-header))] w-sidebar shrink-0 border-r border-border bg-surface desktop:block">
         <SideBar key={location.pathname} onNavigate={() => {}} />
@@ -53,6 +54,7 @@ export default function MainLayout() {
         <Suspense fallback={<p role="status" className="p-5 text-text-muted">Loading dashboard…</p>}><Outlet /></Suspense>
       </main>
     </div>
+    
     <dialog ref={drawer} aria-label="Navigation" onClose={() => setDrawerRoute(undefined)} onClick={event => { if (event.target === event.currentTarget) setDrawerRoute(undefined) }}
       className="m-0 h-dvh max-h-none w-sidebar max-w-[85vw] bg-surface text-text-primary backdrop:bg-overlay">
       <div className="flex h-full flex-col">

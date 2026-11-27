@@ -7,23 +7,23 @@ import Themesberg from '../../assets/themesberg.svg?react'
 import PlanIcon from '../../assets/plan-icon.svg?react'
 
 const orders = [
-  { transaction: 'Payment from Bonnie Green', date: '11 Apr 2021', status: 'Done', style: 'bg-success-soft text-success' },
-  { transaction: 'Payment refund to #00910', date: '11 Apr 2021', status: 'Rejected', style: 'bg-danger-soft text-danger' },
-  { transaction: 'Payment delivery to #44332', date: '10 Apr 2021', status: 'Pending', style: 'bg-progress-soft text-progress' },
+  { transaction: 'Payment from Bonnie Green', date: '11 Apr 2021', status: 'Done' },
+  { transaction: 'Payment refund to #00910', date: '11 Apr 2021', status: 'Rejected' },
+  { transaction: 'Payment delivery to #44332', date: '10 Apr 2021', status: 'Pending' },
 ]
 
 const general: FieldValue[] = [
-  { label: 'Last Name', value: 'Lean' }, { label: 'First Name', value: 'Thomas' },
-  { label: 'Organization', value: 'Themesberg' }, { label: 'Country', options: ['United States', 'United Kingdom', 'Vietnam'] },
-  { label: 'Email', value: 'name@example.com', type: 'email' }, { label: 'City', value: 'New York' },
-  { label: 'Department', value: 'Marketing' }, { label: 'Billing Email', value: 'name@example.com', type: 'email' },
+  { name: 'lastName', label: 'Last Name', value: 'Lean' }, { name: 'firstName', label: 'First Name', value: 'Thomas' },
+  { name: 'organization', label: 'Organization', value: 'Themesberg' }, { name: 'country', label: 'Country', options: ['United States', 'United Kingdom', 'Vietnam'] },
+  { name: 'email', label: 'Email', value: 'name@example.com', type: 'email' }, { name: 'city', label: 'City', value: 'New York' },
+  { name: 'department', label: 'Department', value: 'Marketing' }, { name: 'billingEmail', label: 'Billing Email', value: 'name@example.com', type: 'email' },
 ]
 
 const cardFields: FieldValue[] = [
-  { label: 'Full name as displayed on card', placeholder: 'Enter your name', autoComplete: 'off' },
-  { label: 'Card Number', placeholder: 'xxxx-xxxx-xxxx-xxxx', autoComplete: 'off' },
-  { label: 'CVC', placeholder: 'xxx', autoComplete: 'off' },
-  { label: 'Postal / ZIP code (optional)', placeholder: 'e.g. 12345', autoComplete: 'off' },
+  { name: 'cardholder', label: 'Full name as displayed on card', placeholder: 'Enter your name', autoComplete: 'off' },
+  { name: 'cardNumber', label: 'Card Number', placeholder: 'xxxx-xxxx-xxxx-xxxx', autoComplete: 'off' },
+  { name: 'cvc', label: 'CVC', placeholder: 'xxx', autoComplete: 'off' },
+  { name: 'postalCode', label: 'Postal / ZIP code (optional)', placeholder: 'e.g. 12345', autoComplete: 'off' },
 ]
 
 export default function Billing() {
@@ -53,9 +53,9 @@ export default function Billing() {
         <div tabIndex={0} aria-label="Order history" role="region" className="overflow-x-auto rounded-control">
           <table className="data-table min-w-[25rem]">
             <thead><tr>{['Transaction', 'Date & Time', 'Status'].map(label => <th key={label} scope="col">{label}</th>)}</tr></thead>
-            <tbody>{orders.map(({ transaction, date, status, style }) => <tr key={transaction}>
+            <tbody>{orders.map(({ transaction, date, status }) => <tr key={transaction}>
               <td className="font-semibold">{transaction}</td><td className="whitespace-nowrap text-text-muted">{date}</td>
-              <td><span className={`rounded-full px-2.5 py-1 text-label ${style}`}>{status}</span></td>
+              <td><span className="status-badge" data-status={status}>{status}</span></td>
             </tr>)}</tbody>
           </table>
         </div>
@@ -64,13 +64,13 @@ export default function Billing() {
     <section className="dashboard-card">
       <h2 className="section-title mb-4">General information</h2>
       <MockForm><div className="grid gap-3 desktop:grid-cols-[minmax(0,2fr)_minmax(0,1fr)]">
-        <div className="grid gap-3 tablet:grid-cols-2">{general.map(field => <FormField key={field.label} {...field} />)}</div>
-        <FormField label="Info" multiline placeholder="Receipt info (optional)" />
+        <div className="grid gap-3 tablet:grid-cols-2">{general.map(field => <FormField key={field.name} {...field} />)}</div>
+        <FormField name="receiptInfo" label="Info" multiline placeholder="Receipt info (optional)" />
       </div></MockForm>
     </section>
     <section className="dashboard-card">
       <h2 className="section-title mb-4">Card details</h2>
-      <MockForm><div className="grid gap-3 tablet:grid-cols-2">{cardFields.map(field => <FormField key={field.label} {...field} />)}</div></MockForm>
+      <MockForm><div className="grid gap-3 tablet:grid-cols-2">{cardFields.map(field => <FormField key={field.name} {...field} />)}</div></MockForm>
     </section>
     <Footer />
   </div>

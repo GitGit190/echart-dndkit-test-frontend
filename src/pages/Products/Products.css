@@ -1,0 +1,56 @@
+@reference '../../index.css';
+
+@layer components {
+  .icon-btn.product-toolbar-icon {
+    @apply size-8 text-black hover:text-black;
+  }
+
+  .product-toolbar-delete:disabled {
+    @apply opacity-100 hover:bg-transparent;
+  }
+
+  .product-toolbar-menu {
+    @apply cursor-pointer list-none;
+  }
+
+  .product-toolbar-menu::-webkit-details-marker {
+    display: none;
+  }
+
+  .product-drop-zone {
+    @apply pointer-events-none absolute inset-x-0 top-0 z-10 flex h-3 items-center;
+  }
+
+  .product-drop-zone[data-position='between'] {
+    @apply -translate-y-1/2;
+  }
+
+  .product-drop-zone[data-position='end'] {
+    @apply top-auto bottom-0;
+  }
+
+  .product-row {
+    @apply border-b border-border bg-surface hover:bg-page;
+  }
+
+  .product-row > td {
+    @apply px-2 py-1.5;
+  }
+
+  .product-row[data-selected='true'] {
+    @apply bg-surface-subtle hover:bg-surface-subtle;
+  }
+
+  .product-row[data-dragging='true'] {
+    @apply opacity-40;
+  }
+
+  .icon-btn.product-drag-handle {
+    @apply size-5 touch-none;
+    cursor: grab;
+  }
+
+  .product-drag-handle[data-dragging='true'] {
+    cursor: grabbing;
+  }
+}

@@ -1,0 +1,11 @@
+@reference '../index.css';
+
+@layer components {
+  .form-field-control {
+    @apply font-normal;
+  }
+
+  textarea.form-field-control {
+    @apply resize-y;
+  }
+}

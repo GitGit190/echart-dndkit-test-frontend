@@ -19,9 +19,9 @@ function ProductItem({ product, checked, onCheck, onEdit, draggable }: Omit<Prop
 
 function DropSlot({ index, nextId, previousId, dragging }: { index: number; nextId?: string; previousId?: string; dragging: boolean }) {
   const { setNodeRef, isOver } = useDroppable({ id: nextId ? `before:${nextId}` : `after:${previousId}`, data: { index, nextId, previousId } })
-  const placement = index === 0 ? 'top-0' : nextId ? 'top-0 -translate-y-1/2' : 'bottom-0'
+  const position = index === 0 ? 'start' : nextId ? 'between' : 'end'
   return <tr aria-hidden="true"><td colSpan={6} className="p-0"><div className="relative h-0">
-    <div ref={setNodeRef} className={`pointer-events-none absolute inset-x-0 z-10 flex h-3 items-center ${placement}`}>
+    <div ref={setNodeRef} className="product-drop-zone" data-position={position}>
       {isOver && dragging && <span className="h-0.5 w-full rounded-full bg-primary" />}
     </div>
   </div></td></tr>

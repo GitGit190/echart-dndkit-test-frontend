@@ -69,5 +69,9 @@
   .data-table thead { @apply bg-surface-subtle text-label font-semibold uppercase text-text-muted; }
   .data-table :is(th, td) { @apply px-3 py-3; }
   .data-table tbody tr:nth-child(even) { @apply bg-page; }
+  .status-badge { @apply rounded-full px-2.5 py-1 text-label; }
+  .status-badge:is([data-status='Completed'], [data-status='Done']) { @apply bg-success-soft text-success; }
+  .status-badge:is([data-status='Cancelled'], [data-status='Rejected']) { @apply bg-danger-soft text-danger; }
+  .status-badge:is([data-status='In progress'], [data-status='Pending']) { @apply bg-progress-soft text-progress; }
 }
 

@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from 'react'
+import { useForm } from 'react-hook-form'
 import Trash from '../../assets/trashcan.svg?react'
 import UploadImage from '../../assets/upload-image.svg?react'
 import { sharedProductDetails, sharedProductImages } from '../../mock-data/products'
@@ -14,6 +15,14 @@ type Props = {
 export default function ProductFormModal({ product, onClose, onSave, onDelete }: Props) {
   const dialog = useRef<HTMLDialogElement>(null)
   const [photos, setPhotos] = useState(sharedProductImages)
+  const { register, handleSubmit, formState: { errors } } = useForm<ProductFields>({
+    defaultValues: {
+      name: product?.name ?? '',
+      category: product?.category ?? '',
+      brand: product?.brand ?? '',
+      ...(product && { price: product.price }),
+    },
+  })
   useEffect(() => {
     const element = dialog.current
     const opener = document.activeElement
@@ -25,32 +34,34 @@ export default function ProductFormModal({ product, onClose, onSave, onDelete }:
   }, [])
 
   const fields = [
-    { label: 'Product Name', name: 'name', value: product?.name },
-    { label: 'Category', name: 'category', value: product?.category },
-    { label: 'Brand', name: 'brand', value: product?.brand },
-    { label: 'Price', name: 'price', value: product?.price },
-  ]
+    { label: 'Product Name', name: 'name' },
+    { label: 'Category', name: 'category' },
+    { label: 'Brand', name: 'brand' },
+    { label: 'Price', name: 'price' },
+  ] as const
 
   return <dialog ref={dialog} aria-labelledby="product-dialog-title" onCancel={event => { event.preventDefault(); onClose() }}
     onClick={event => { if (event.target === event.currentTarget) onClose() }}
     className="m-auto max-h-[95dvh] w-[calc(100%-1rem)] max-w-[45rem] overflow-hidden rounded-dialog bg-surface text-text-primary shadow-dialog backdrop:bg-overlay tablet:w-[calc(100%-3rem)]">
-    <form className="flex max-h-[95dvh] flex-col" onSubmit={event => {
-      event.preventDefault()
-      const data = new FormData(event.currentTarget)
-      const name = String(data.get('name')).trim()
-      if (!name) return
-      onSave({ name, category: String(data.get('category')).trim(), brand: String(data.get('brand')).trim(), price: Number(data.get('price')) })
-    }}>
+    <form className="flex max-h-[95dvh] flex-col" onSubmit={handleSubmit(({ name, category, brand, price }) =>
+      onSave({ name: name.trim(), category: category.trim(), brand: brand.trim(), price }))}>
       <header className="flex shrink-0 items-center justify-between border-b border-border p-4">
         <h2 id="product-dialog-title" className="section-title">{product ? 'Edit Product' : 'Add product'}</h2>
         <button type="button" className="icon-btn text-2xl" aria-label="Close" onClick={onClose}>×</button>
       </header>
       <div className="min-h-0 space-y-4 overflow-y-auto px-4 py-4 tablet:px-5">
         <div className="grid gap-4 tablet:grid-cols-2">
-          {fields.map(({ label, name, value }) => <label key={name} className="space-y-1.5 font-medium">
-            <span>{label}</span><input className="field font-normal" name={name} defaultValue={value} required={name === 'name' || name === 'price'}
-              type={name === 'price' ? 'number' : 'text'} min={name === 'price' ? 0 : undefined} step={name === 'price' ? '0.01' : undefined} />
-          </label>)}
+          {fields.map(({ label, name }) => {
+            const field = name === 'price'
+              ? register('price', { valueAsNumber: true, min: { value: 0, message: 'Enter a non-negative price.' }, validate: value => Number.isFinite(value) || 'Enter a price.' })
+              : register(name, name === 'name' ? { validate: value => Boolean(value.trim()) || 'Enter a product name.' } : undefined)
+            return <label key={name} className="space-y-1.5 font-medium">
+              <span>{label}</span><input {...field} className="field font-normal" required={name === 'name' || name === 'price'}
+                aria-invalid={!!errors[name]} aria-describedby={errors[name] ? `product-${name}-error` : undefined}
+                type={name === 'price' ? 'number' : 'text'} min={name === 'price' ? 0 : undefined} step={name === 'price' ? '0.01' : undefined} />
+              {errors[name]?.message && <span role="alert" id={`product-${name}-error`} className="text-label text-danger">{errors[name].message}</span>}
+            </label>
+          })}
         </div>
         <label className="block space-y-1.5 font-medium"><span>Details</span><textarea readOnly rows={7} value={sharedProductDetails} className="field resize-y font-normal text-text-muted" /></label>
         <ul className="flex flex-wrap gap-3">{photos.map(photo => {

@@ -1,4 +1,5 @@
-import { useState } from 'react'
+import { useId, useState } from 'react'
+import { FormProvider, useForm, useWatch } from 'react-hook-form'
 import Avatar from '../../component/Avatar'
 import FormField from '../../component/FormField'
 import type { FieldValue } from '../../component/FormField'
@@ -11,12 +12,12 @@ import Setting from '../../assets/setting.svg?react'
 import NotificationSettingsCard from './NotificationSettingsCard'
 
 const general: FieldValue[] = [
-  { label: 'First Name', value: 'Thomas' }, { label: 'Birthday', value: '1995-04-12', type: 'date' },
-  { label: 'Country', value: 'United States', options: ['United States', 'United Kingdom', 'Vietnam'] }, { label: 'Phone Number', value: '+1 123 456 789', type: 'tel' },
-  { label: 'Last Name', value: 'Lean' }, { label: 'Address', value: '92 Miles Drive' },
-  { label: 'Organization', value: 'Themesberg' }, { label: 'Country / Region', value: 'California' },
-  { label: 'Email', value: 'name@example.com', type: 'email' }, { label: 'ZIP / Postal code', value: '07103' },
-  { label: 'Department', value: 'Marketing' }, { label: 'City', value: 'San Francisco' },
+  { name: 'firstName', label: 'First Name', value: 'Thomas' }, { name: 'birthday', label: 'Birthday', value: '1995-04-12', type: 'date' },
+  { name: 'country', label: 'Country', value: 'United States', options: ['United States', 'United Kingdom', 'Vietnam'] }, { name: 'phone', label: 'Phone Number', value: '+1 123 456 789', type: 'tel' },
+  { name: 'lastName', label: 'Last Name', value: 'Lean' }, { name: 'address', label: 'Address', value: '92 Miles Drive' },
+  { name: 'organization', label: 'Organization', value: 'Themesberg' }, { name: 'region', label: 'Country / Region', value: 'California' },
+  { name: 'email', label: 'Email', value: 'name@example.com', type: 'email' }, { name: 'postalCode', label: 'ZIP / Postal code', value: '07103' },
+  { name: 'department', label: 'Department', value: 'Marketing' }, { name: 'city', label: 'City', value: 'San Francisco' },
 ]
 
 const alerts = [
@@ -45,8 +46,12 @@ const devices = [
 export default function Settings() {
   const [connected, setConnected] = useState(['Facebook', 'Twitter', ...otherAccounts])
   const [recentDevices, setRecentDevices] = useState(devices)
-  const [editingDevice, setEditingDevice] = useState<typeof devices[number]>()
+  const [editingDevice, setEditingDevice] = useState<string>()
   const [photoInfo, setPhotoInfo] = useState(false)
+  const preferences = useForm({ defaultValues: { language: 'English (US)', timeZone: 'GMT−05:00 Eastern Time' } })
+  const deviceFormId = useId()
+  const deviceForm = useForm<{ device: string; location: string }>({ defaultValues: { device: '', location: '' } })
+  const [deviceName, deviceLocation] = useWatch({ control: deviceForm.control, name: ['device', 'location'] })
 
   function toggleConnection(label: string) {
     setConnected(current => current.includes(label) ? current.filter(name => name !== label) : [...current, label])
@@ -64,8 +69,10 @@ export default function Settings() {
         </section>
         <section className="dashboard-card space-y-3">
           <h2 className="section-title">Language &amp; Time</h2>
-          <FormField label="Select language" options={['English (US)', 'Vietnamese', 'French']} />
-          <FormField label="Time zone" options={['GMT−05:00 Eastern Time', 'GMT+00:00 UTC', 'GMT+07:00 Indochina Time']} />
+          <FormProvider {...preferences}>
+            <FormField name="language" label="Select language" options={['English (US)', 'Vietnamese', 'French']} />
+            <FormField name="timeZone" label="Time zone" options={['GMT−05:00 Eastern Time', 'GMT+00:00 UTC', 'GMT+07:00 Indochina Time']} />
+          </FormProvider>
         </section>
         <section className="dashboard-card">
           <h2 className="section-title">Social accounts</h2>
@@ -85,14 +92,14 @@ export default function Settings() {
       <div className="min-w-0 space-y-4">
         <section className="dashboard-card">
           <h2 className="section-title mb-4">General information</h2>
-          <MockForm><div className="grid gap-3 tablet:grid-cols-2">{general.map(field => <FormField key={field.label} {...field} />)}</div></MockForm>
+          <MockForm><div className="grid gap-3 tablet:grid-cols-2">{general.map(field => <FormField key={field.name} {...field} />)}</div></MockForm>
         </section>
         <section className="dashboard-card">
           <h2 className="section-title mb-4">Password information</h2>
           <MockForm><div className="grid gap-3 tablet:grid-cols-2">
-            <FormField label="Current password" type="password" autoComplete="current-password" placeholder="Enter current password" />
-            <FormField label="New password" type="password" autoComplete="new-password" placeholder="Enter new password" />
-            <FormField label="Confirm new password" type="password" autoComplete="new-password" placeholder="Re-enter new password" />
+            <FormField name="currentPassword" label="Current password" type="password" autoComplete="current-password" placeholder="Enter current password" />
+            <FormField name="newPassword" label="New password" type="password" autoComplete="new-password" placeholder="Enter new password" />
+            <FormField name="confirmPassword" label="Confirm new password" type="password" autoComplete="new-password" placeholder="Re-enter new password" />
             <div className="text-label text-text-muted"><p className="font-semibold text-text-primary">Password requirements</p><p className="mt-1">Use at least 8 characters, including a number and a special character.</p></div>
           </div></MockForm>
         </section>
@@ -108,21 +115,25 @@ export default function Settings() {
         <table className="data-table min-w-[36rem]">
           <thead><tr>{['Browser', 'Device', 'Location', 'Last Accessed', ''].map(label => <th key={label} scope="col">{label || <span className="sr-only">Action</span>}</th>)}</tr></thead>
           <tbody>{recentDevices.map(device => {
-            const draft = editingDevice?.id === device.id ? editingDevice : undefined
+            const editing = editingDevice === device.id
             return <tr key={device.id}>
               <td className="font-medium">{device.browser}</td>
-              <td className="text-text-muted">{draft ? <input aria-label="Device name" className="field" value={draft.device}
-                onChange={event => setEditingDevice({ ...draft, device: event.currentTarget.value })} /> : device.device}</td>
-              <td className="text-text-muted">{draft ? <input aria-label="Device location" className="field" value={draft.location}
-                onChange={event => setEditingDevice({ ...draft, location: event.currentTarget.value })} /> : device.location}</td>
+              <td className="text-text-muted">{editing ? <input aria-label="Device name" className="field" form={deviceFormId}
+                {...deviceForm.register('device', { validate: value => Boolean(value.trim()) })} /> : device.device}</td>
+              <td className="text-text-muted">{editing ? <input aria-label="Device location" className="field" form={deviceFormId}
+                {...deviceForm.register('location', { validate: value => Boolean(value.trim()) })} /> : device.location}</td>
               <td className="whitespace-nowrap text-text-muted">{device.lastAccessed}</td>
-              <td className="text-right">{draft ? <div className="flex justify-end gap-2">
-                <button type="button" className="font-semibold text-primary hover:underline" disabled={!draft.device.trim() || !draft.location.trim()} onClick={() => {
-                  setRecentDevices(current => current.map(item => item.id === draft.id ? { ...draft, device: draft.device.trim(), location: draft.location.trim() } : item))
-                  setEditingDevice(undefined)
-                }}>Save</button>
+              <td className="text-right">{editing ? <form id={deviceFormId} className="flex justify-end gap-2" onSubmit={deviceForm.handleSubmit(values => {
+                setRecentDevices(current => current.map(item => item.id === device.id
+                  ? { ...item, device: values.device.trim(), location: values.location.trim() } : item))
+                setEditingDevice(undefined)
+              })}>
+                <button type="submit" className="font-semibold text-primary hover:underline" disabled={!deviceName.trim() || !deviceLocation.trim()}>Save</button>
                 <button type="button" className="text-text-muted hover:underline" onClick={() => setEditingDevice(undefined)}>Cancel</button>
-              </div> : <button type="button" className="font-semibold text-primary hover:underline" aria-label={`Edit ${device.device}`} onClick={() => setEditingDevice(device)}>Edit</button>}</td>
+              </form> : <button type="button" className="font-semibold text-primary hover:underline" aria-label={`Edit ${device.device}`} onClick={() => {
+                deviceForm.reset({ device: device.device, location: device.location })
+                setEditingDevice(device.id)
+              }}>Edit</button>}</td>
             </tr>
           })}</tbody>
         </table>
